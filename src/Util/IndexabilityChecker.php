@@ -28,13 +28,16 @@ class IndexabilityChecker {
 	 * @return bool
 	 */
 	public function isIndexable( PageIdentity $page ): bool {
-		$res = $this->namespaceInfo->isContent( $page->getNamespace() ) &&
+		$res = $page->getNamespace() >= NS_MAIN &&
+			$this->namespaceInfo->isContent( $page->getNamespace() ) &&
 			$this->namespaceInfo->isSubject( $page->getNamespace() );
 		if ( !$page->exists() ) {
 			// Allow deletions to be indexed
 			return true;
 		}
-		$res = $this->isIndexableFile( $page ) || $res;
+		if ( $page->getNamespace() === NS_FILE ) {
+			$res = $this->isIndexableFile( $page );
+		}
 
 		$this->hookContainer->run( 'WikiRAGCanBeIndexed', [ $page, &$res ] );
 
@@ -46,9 +49,6 @@ class IndexabilityChecker {
 	 * @return bool
 	 */
 	public function isIndexableFile( PageIdentity $page ): bool {
-		if ( $page->getNamespace() !== NS_FILE ) {
-			return false;
-		}
 		$file = $this->repoGroup->getLocalRepo()->findFile( $page );
 		if ( !$file || !$file->exists() ) {
 			return false;
