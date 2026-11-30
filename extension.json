@@ -121,7 +121,7 @@
 	],
 	"Hooks": {
 		"LoadExtensionSchemaUpdates": "runDatabaseUpdates",
-		"MediaWikiServices": "addExportQueueCron",
+		"MediaWikiServices": [ "addExportQueueCron", "registerMCPTools" ],
 		"WikiRAGMetadata": "addSemanticProperties",
 		"GetDoubleUnderscoreIDs": "addNoRAGMagic",
 		"StandardDialogsRegisterPageInfoPanelModules": "addExportHistoryInfo",
@@ -146,6 +146,9 @@
 		},
 		"addRagIDToTitleStore": {
 			"class": "MediaWiki\\Extension\\WikiRAG\\Hook\\AddRAGIdToTitleStore"
+		},
+		"registerMCPTools": {
+			"class": "MediaWiki\\Extension\\WikiRAG\\Hook\\RegisterMCPTools"
 		}
 	},
 	"RestRoutes": [
