@@ -27,7 +27,7 @@ class RunnerTest extends TestCase {
 	/**
 	 * @covers \MediaWiki\Extension\WikiRAG\Runner::runForPage
 	 * @dataProvider provideData
-	 * @param PageIdentity $page
+	 * @param array $page
 	 * @param array|null $writeExpectation
 	 * @param bool $shouldGetRevision
 	 * @param int $success
@@ -36,9 +36,10 @@ class RunnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunForPage(
-		PageIdentity $page, ?array $writeExpectation, bool $shouldGetRevision,
+		array $page, ?array $writeExpectation, bool $shouldGetRevision,
 		int $success = 0, int $fail = 0, array $pipeline = [ 'provider.foo', 'deleted' ]
 	): void {
+		$page = $this->makePage( ...$page );
 		$factory = $this->getFactory( $writeExpectation );
 		$revision = $this->createMock( RevisionRecord::class );
 		$hookContainerMock = $this->createMock( HookContainer::class );
@@ -76,30 +77,30 @@ class RunnerTest extends TestCase {
 	/**
 	 * @return array[]
 	 */
-	public function provideData(): array {
+	public static function provideData(): array {
 		return [
 			'existing-page' => [
-				'page' => $this->makePage( shouldExist: true ),
+				'page' => [ 'shouldExist' => true ],
 				'writeExpectation' => [ 'key' => 'provider.foo', 'content' => 'Foo Bar' ],
 				'shouldCallHook' => true,
 				'success' => 1,
 			],
 			'non-existing-page' => [
-				'page' => $this->makePage( shouldExist: false ),
+				'page' => [ 'shouldExist' => false ],
 				'writeExpectation' => [ 'key' => 'deleted', 'content' => '' ],
 				'shouldCallHook' => false,
 				'success' => 1,
 			],
 			'no-providers' => [
 				// Dummy provider wont provide for NS_HELP
-				'page' => $this->makePage( ns: NS_HELP ),
+				'page' => [ 'ns' => NS_HELP ],
 				'writeExpectation' => null,
 				'shouldCallHook' => true,
 				'success' => 0,
 				'fail' => 0
 			],
 			'provider-not-in-pipeline' => [
-				'page' => $this->makePage(),
+				'page' => [],
 				'writeExpectation' => null,
 				'shouldCallHook' => true,
 				'success' => 1,

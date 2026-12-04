@@ -17,9 +17,8 @@ use MediaWikiIntegrationTestCase;
 class HtmlContentTest extends MediaWikiIntegrationTestCase {
 
 	/**
-	 * @param PageIdentity $page
-	 * @param RevisionRecord|null $revision
-	 * @param RevisionRenderer $revisionRenderer
+	 * @param bool $exists
+	 * @param string|null $revisionRenderer
 	 * @param bool $canProvide
 	 * @param string|null $text
 	 * @return void
@@ -28,9 +27,13 @@ class HtmlContentTest extends MediaWikiIntegrationTestCase {
 	 * @covers       \MediaWiki\Extension\WikiRAG\DataProvider\HtmlContent::canProvideForPage
 	 */
 	public function testCanProvide(
-		PageIdentity $page, ?RevisionRecord $revision,
-		RevisionRenderer $revisionRenderer, bool $canProvide = false, ?string $text = null
+		bool $exists,
+		?string $revisionRenderer, bool $canProvide = false, ?string $text = null
 	) {
+		$page = $this->makePage( $exists );
+		$revisionRenderer = $revisionRenderer === null ? $this->createMock( RevisionRenderer::class )
+			: $this->makeRevisionRenderer( $revisionRenderer );
+		$revision = $this->createMock( RevisionRecord::class );
 		$provider = new HtmlContent( $revisionRenderer );
 		$this->assertEquals( $canProvide, $provider->canProvideForPage( $page ) );
 		if ( $canProvide ) {
@@ -41,22 +44,17 @@ class HtmlContentTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * @return array[]
 	 */
-	private function provideData() {
-		$exitingPage = $this->makePage( true );
-		$nonExistingPage = $this->makePage( false );
-
+	public static function provideData() {
 		return [
 			'existing-page-wikitext' => [
-				'page' => $exitingPage,
-				'revision' => $this->createMock( RevisionRecord::class ),
-				'revisionRenderer' => $this->makeRevisionRenderer( 'MyContent' ),
+				'exists' => true,
+				'revisionRenderer' => 'MyContent',
 				'canProcess' => true,
 				'result' => 'MyContent',
 			],
 			'non-existing-page' => [
-				'page' => $nonExistingPage,
-				'revision' => $this->createMock( RevisionRecord::class ),
-				'revisionRenderer' => $this->createMock( RevisionRenderer::class ),
+				'exists' => false,
+				'revisionRenderer' => null,
 			],
 		];
 	}

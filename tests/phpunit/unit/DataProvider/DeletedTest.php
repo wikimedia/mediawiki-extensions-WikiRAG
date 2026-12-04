@@ -12,14 +12,15 @@ use PHPUnit\Framework\TestCase;
 class DeletedTest extends TestCase {
 
 	/**
-	 * @param PageIdentity $page
+	 * @param bool $exists
 	 * @param bool $canProvide
 	 * @return void
 	 * @dataProvider provideData
 	 * @covers       \MediaWiki\Extension\WikiRAG\DataProvider\Deleted::provideForRevision
 	 * @covers       \MediaWiki\Extension\WikiRAG\DataProvider\Deleted::canProvideForPage
 	 */
-	public function testCanProvide( PageIdentity $page, bool $canProvide ) {
+	public function testCanProvide( bool $exists, bool $canProvide ) {
+		$page = $this->makePage( $exists );
 		$provider = new Deleted();
 		$this->assertEquals( $canProvide, $provider->canProvideForPage( $page ) );
 	}
@@ -27,14 +28,14 @@ class DeletedTest extends TestCase {
 	/**
 	 * @return array[]
 	 */
-	private function provideData() {
+	public static function provideData() {
 		return [
 			'existing' => [
-				$this->makePage( true ),
+				true,
 				false,
 			],
 			'non-existing-page' => [
-				$this->makePage( false ),
+				false,
 				true,
 			],
 		];

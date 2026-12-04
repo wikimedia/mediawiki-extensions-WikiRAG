@@ -15,8 +15,8 @@ use PHPUnit\Framework\TestCase;
 class WikitextContentTest extends TestCase {
 
 	/**
-	 * @param PageIdentity $page
-	 * @param RevisionLookup $revisionLookup
+	 * @param bool $exists
+	 * @param array $revisionLookup
 	 * @param bool $canProvide
 	 * @param string|null $text
 	 * @return void
@@ -25,8 +25,10 @@ class WikitextContentTest extends TestCase {
 	 * @covers \MediaWiki\Extension\WikiRAG\DataProvider\WikiTextContent::canProvideForPage
 	 */
 	public function testCanProvide(
-		PageIdentity $page, RevisionLookup $revisionLookup, bool $canProvide, ?string $text = null
+		bool $exists, array $revisionLookup, bool $canProvide, ?string $text = null
 	) {
+		$page = $this->makePage( $exists );
+		$revisionLookup = $this->getRevisionLookupMock( $page, ...$revisionLookup );
 		$provider = new \MediaWiki\Extension\WikiRAG\DataProvider\WikiTextContent( $revisionLookup );
 		$this->assertEquals( $canProvide, $provider->canProvideForPage( $page ) );
 		if ( $canProvide ) {
@@ -37,32 +39,23 @@ class WikitextContentTest extends TestCase {
 	/**
 	 * @return array[]
 	 */
-	private function provideData() {
-		$exitingPage = $this->makePage( true );
-		$nonExistingPage = $this->makePage( false );
-
+	public static function provideData() {
 		return [
 			'existing-page-wikitext' => [
-				'page' => $exitingPage,
-				'revisionLookup' => $this->getRevisionLookupMock(
-					$exitingPage, WikitextContent::class, 'MyContent'
-				),
+				'exists' => true,
+				'revisionLookup' => [ WikitextContent::class, 'MyContent' ],
 				'canProcess' => true,
 				'result' => 'MyContent',
 			],
 			'existing-page-non-wikitext' => [
-				'page' => $exitingPage,
-				'revisionLookup' => $this->getRevisionLookupMock(
-					$exitingPage, JsonContent::class, '{"key":"value"}'
-				),
+				'exists' => true,
+				'revisionLookup' => [ JsonContent::class, '{"key":"value"}' ],
 				'canProcess' => false,
 				'result' => null,
 			],
 			'non-existing-page' => [
-				'page' => $nonExistingPage,
-				'revisionLookup' => $this->getRevisionLookupMock(
-					$nonExistingPage, WikitextContent::class, 'MyContent'
-				),
+				'exists' => false,
+				'revisionLookup' => [ WikitextContent::class, 'MyContent' ],
 				'canProcess' => false,
 				'result' => null,
 			],

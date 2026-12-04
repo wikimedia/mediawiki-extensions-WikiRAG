@@ -19,11 +19,12 @@ class IndexabilityCheckerTest extends TestCase {
 	/**
 	 * @covers \MediaWiki\Extension\WikiRAG\Util\IndexabilityChecker::isIndexable
 	 * @dataProvider provideData
-	 * @param PageIdentity $page
+	 * @param array $page
 	 * @param bool $expected
 	 * @return void
 	 */
-	public function testCanIndex( PageIdentity $page, bool $expected ) {
+	public function testCanIndex( array $page, bool $expected ) {
+		$page = $this->getPage( ...$page );
 		$hookContainer = $this->createMock( HookContainer::class );
 		$hookContainer->expects( $this->once() )
 			->method( 'run' )
@@ -51,38 +52,38 @@ class IndexabilityCheckerTest extends TestCase {
 	/**
 	 * @return array[]
 	 */
-	protected function provideData() {
+	public static function provideData() {
 		return [
 			'main namespace' => [
-				$this->getPage( 'SomeArticle', NS_MAIN ),
+				[ 'SomeArticle', NS_MAIN ],
 				true
 			],
 			'project namespace' => [
-				$this->getPage( 'SomeProject', NS_PROJECT ),
+				[ 'SomeProject', NS_PROJECT ],
 				true
 			],
 			'help namespace' => [
-				$this->getPage( 'SomeHelp', NS_HELP ),
+				[ 'SomeHelp', NS_HELP ],
 				false
 			],
 			'file namespace, office file exists' => [
-				$this->getPage( 'ExistsOffice', NS_FILE ),
+				[ 'ExistsOffice', NS_FILE ],
 				true
 			],
 			'file namespace, text file exists' => [
-				$this->getPage( 'ExistsText', NS_FILE ),
+				[ 'ExistsText', NS_FILE ],
 				true
 			],
 			'file namespace, image file exists' => [
-				$this->getPage( 'ExistsImage', NS_FILE ),
+				[ 'ExistsImage', NS_FILE ],
 				false
 			],
 			'file namespace, file does not exist' => [
-				$this->getPage( 'NotExists', NS_FILE ),
+				[ 'NotExists', NS_FILE ],
 				false
 			],
 			'user namespace, allowed by hook' => [
-				$this->getPage( 'SomeUser', NS_USER ),
+				[ 'SomeUser', NS_USER ],
 				true
 			],
 		];

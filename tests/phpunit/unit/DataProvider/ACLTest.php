@@ -15,52 +15,50 @@ use PHPUnit\Framework\TestCase;
 class ACLTest extends TestCase {
 
 	/**
-	 * @param PageIdentity $page
-	 * @param Config $mainConfig
-	 * @param ConfigFactory $configFactory
-	 * @param string $res
+	 * @param int $ns
+	 * @param bool $allowBlueSpice
+	 * @param string $result
 	 * @return void
 	 * @dataProvider provideData
 	 * @covers       \MediaWiki\Extension\WikiRAG\DataProvider\ACL::provideForRevision
 	 * @covers       \MediaWiki\Extension\WikiRAG\DataProvider\ACL::canProvideForPage
 	 */
 	public function testCanProvide(
-		PageIdentity $page, Config $mainConfig, ConfigFactory $configFactory, string $res
+		int $ns, bool $allowBlueSpice, string $result
 	) {
+		$page = $this->makePage( $ns );
+		$mainConfig = $this->makeMainConfig();
+		$configFactory = $this->makeConfigFactory( $allowBlueSpice );
 		$provider = new ACL( $mainConfig, $configFactory );
 		$this->assertTrue( $provider->canProvideForPage( $page ) );
 		$revision = $this->createMock( RevisionRecord::class );
 		$revision->method( 'getPage' )->willReturn( $page );
-		$this->assertEquals( $res, $provider->provideForRevision( $revision ) );
+		$this->assertEquals( $result, $provider->provideForRevision( $revision ) );
 	}
 
 	/**
 	 * @return array[]
 	 */
-	private function provideData() {
+	public static function provideData() {
 		return [
 			'native' => [
-				$this->makePage( NS_MAIN ),
-				$this->makeMainConfig(),
-				$this->makeConfigFactory( allowBlueSpice: false ),
+				NS_MAIN,
+				false,
 				'result' => json_encode( [ 'sysop', 'bureaucrat' ] ),
 			],
 			'native-another-ns' => [
-				$this->makePage( NS_HELP ),
-				$this->makeMainConfig(),
-				$this->makeConfigFactory( allowBlueSpice: false ),
+				NS_HELP,
+				false,
 				'result' => json_encode( [ 'sysop', 'bureaucrat' ] ),
 			],
 			'bluespice-ns-lockdown' => [
-				$this->makePage( NS_MAIN ),
-				$this->makeMainConfig(),
-				$this->makeConfigFactory( allowBlueSpice: true ),
+				NS_MAIN,
+				true,
 				'result' => json_encode( [ 'bureaucrat' ] ),
 			],
 			'bluespice-no-ns-lockdown' => [
-				$this->makePage( NS_HELP ),
-				$this->makeMainConfig(),
-				$this->makeConfigFactory( allowBlueSpice: true ),
+				NS_HELP,
+				true,
 				'result' => json_encode( [ 'sysop', 'bureaucrat' ] ),
 			],
 		];
