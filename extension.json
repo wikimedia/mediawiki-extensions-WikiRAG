@@ -215,5 +215,6 @@
 		"includes/ServiceWiring.php"
 	],
 	"callback": "mwsInitComponents",
+	"load_composer_autoloader": true,
 	"manifest_version": 2
 }
