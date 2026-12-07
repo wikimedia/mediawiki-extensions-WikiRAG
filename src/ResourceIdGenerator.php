@@ -13,10 +13,20 @@ class ResourceIdGenerator {
 	 * @return string
 	 */
 	public function getIdBase( PageIdentity $page ) {
+		return $this->getIdBaseFromRaw( WikiMap::getCurrentWikiId(), $page->getNamespace(), $page->getDBkey() );
+	}
+
+	/**
+	 * @param string $wikiId
+	 * @param int $ns
+	 * @param string $dbKey
+	 * @return string
+	 */
+	public function getIdBaseFromRaw( string $wikiId, int $ns, string $dbKey ): string {
 		return implode( '|', [
-			WikiMap::getCurrentWikiId(),
-			$page->getNamespace(),
-			$page->getDBkey()
+			$wikiId,
+			$ns,
+			$dbKey
 		] );
 	}
 
