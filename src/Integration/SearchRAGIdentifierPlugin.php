@@ -9,14 +9,21 @@ use BS\ExtendedSearch\Plugin\ISearchPlugin;
 use BS\ExtendedSearch\SearchResult;
 use BS\ExtendedSearch\Source\WikiPages;
 use MediaWiki\Extension\WikiRAG\ResourceIdGenerator;
-use MediaWiki\Title\Title;
+use MediaWiki\Title\TitleFactory;
+use MediaWiki\WikiMap\WikiMap;
 
 class SearchRAGIdentifierPlugin implements ISearchPlugin, IFormattingModifier {
 	/** @var ResourceIdGenerator */
 	private readonly ResourceIdGenerator $idGenerator;
 
-	public function __construct() {
+	/** @var string */
+	private readonly string $wikiId;
+
+	public function __construct(
+		private readonly TitleFactory $titleFactory
+	) {
 		$this->idGenerator = new ResourceIdGenerator();
+		$this->wikiId = WikiMap::getCurrentWikiId();
 	}
 
 	/**
@@ -31,14 +38,24 @@ class SearchRAGIdentifierPlugin implements ISearchPlugin, IFormattingModifier {
 		if ( !( $source instanceof WikiPages ) ) {
 			return;
 		}
-		$title = Title::newFromRow( (object)[
-			'page_id' => $result['page_id'],
-			'page_namespace' => $result['namespace'],
-			'page_title' => $result['basename']
-		] );
-		if ( $title ) {
-			$result['rag_id'] = $this->idGenerator->getIdBase( $title );
+		if ( $result['namespace'] < NS_MAIN ) {
+			return;
 		}
+
+		// This is necessary as DB key is not reliably available in the result object -.-
+		$localTitle = $this->titleFactory->newFromText(
+			$result[ 'prefixed_title' ],
+			defaultNamespace: $result['namespace']
+		);
+		if ( !$localTitle ) {
+			return;
+		}
+		// Optional: add indexability check, although in most cases it won't matter and will cause performance decrease
+		$dbKey = $localTitle->getDBkey();
+		$namespace = $localTitle->getNamespace();
+		$wikiId = $result['wiki_id'];
+
+		$result['rag_id'] = $this->idGenerator->getIdBaseFromRaw( $wikiId, $namespace, $dbKey );
 	}
 
 	/**

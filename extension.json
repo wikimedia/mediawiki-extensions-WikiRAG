@@ -110,7 +110,8 @@
 		"BlueSpiceExtendedSearch": {
 			"PluginRegistry": {
 				"rag-identifier": {
-					"class": "MediaWiki\\Extension\\WikiRAG\\Integration\\SearchRAGIdentifierPlugin"
+					"class": "MediaWiki\\Extension\\WikiRAG\\Integration\\SearchRAGIdentifierPlugin",
+					"services": [ "TitleFactory" ]
 				}
 			}
 		}
