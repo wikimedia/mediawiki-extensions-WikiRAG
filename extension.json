@@ -124,7 +124,8 @@
 		"MediaWikiServices": "addExportQueueCron",
 		"WikiRAGMetadata": "addSemanticProperties",
 		"GetDoubleUnderscoreIDs": "addNoRAGMagic",
-		"StandardDialogsRegisterPageInfoPanelModules": "addExportHistoryInfo"
+		"StandardDialogsRegisterPageInfoPanelModules": "addExportHistoryInfo",
+		"MWStakeCommonWebAPIsQueryStoreResult": "addRagIDToTitleStore"
 	},
 	"HookHandlers": {
 		"runDatabaseUpdates": {
@@ -142,6 +143,9 @@
 		},
 		"addExportHistoryInfo": {
 			"class": "MediaWiki\\Extension\\WikiRAG\\Hook\\AddExportHistoryInfo"
+		},
+		"addRagIDToTitleStore": {
+			"class": "MediaWiki\\Extension\\WikiRAG\\Hook\\AddRAGIdToTitleStore"
 		}
 	},
 	"RestRoutes": [
