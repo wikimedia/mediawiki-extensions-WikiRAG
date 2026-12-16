@@ -4,6 +4,7 @@ namespace MediaWiki\Extension\WikiRAG\Tests\Unit;
 
 use MediaWiki\Extension\WikiRAG\ResourceIdGenerator;
 use MediaWiki\Page\PageIdentity;
+use MediaWiki\Title\Title;
 use MediaWiki\Title\TitleFactory;
 use MediaWiki\WikiMap\WikiMap;
 use PHPUnit\Framework\TestCase;
@@ -54,10 +55,10 @@ class ResourceIdGeneratorTest extends TestCase {
 	 * @return void
 	 */
 	public function testPageFromIdBaseCanIgnoreWikiId(): void {
-		$pageIdentity = $this->createMock( PageIdentity::class );
+		$title = $this->createMock( Title::class );
 		$titleFactory = $this->createMock( TitleFactory::class );
 		$titleFactory->expects( $this->once() )->method( 'makeTitleSafe' )
-			->with( 0, 'Main_Page' )->willReturn( $pageIdentity );
+			->with( 0, 'Main_Page' )->willReturn( $title );
 
 		$currentWiki = WikiMap::getCurrentWikiId();
 		$otherWiki = $currentWiki === 'testwiki' ? 'otherwiki' : 'testwiki';
@@ -65,6 +66,6 @@ class ResourceIdGeneratorTest extends TestCase {
 
 		$page = ( new ResourceIdGenerator() )->pageFromIdBase( $idBase, $titleFactory, false );
 
-		$this->assertSame( $pageIdentity, $page );
+		$this->assertSame( $title, $page );
 	}
 }
