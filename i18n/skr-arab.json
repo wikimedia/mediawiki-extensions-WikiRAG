@@ -1,0 +1,19 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"wikirag-desc": "وکی نال چلݨ آلے LLMs کیتے اضافہ تہہ",
+	"wikirag-ve-magic-label": "چیٹ بوٹ اشاریہ بندی",
+	"wikirag-ve-magic-help": "تساں طے کر سڳدے او جو اے ورقہ چیٹ بوٹ دے جواباں دے ماخذ دے طور تے ورتیا ونڄ سڳدا ہے یا کائنی۔",
+	"wikirag-ve-magic-yes": "ہاں",
+	"wikirag-ve-magic-no": "ناں",
+	"wikirag-servicemode-full-reindex": "پورا ول اشاریہ بندی چلاؤ (فوری)",
+	"wikirag-servicemode-schedule-reindex": "پورا ول اشاریہ بندی مقرر کرو",
+	"wikirag-pageinfo-title": "چیٹ بوٹ اشاریہ بندی حالت",
+	"wikirag-pageinfo-export-status-exported": "برآمد تھیا",
+	"wikirag-pageinfo-export-status-disabled": "برآمد کیتے اہل کائنی",
+	"wikirag-pageinfo-export-status-not-exported": "اڄاں برآمد کائنی تھیا",
+	"wikirag-pageinfo-export-status-label": "برآمد حالت"
+}
